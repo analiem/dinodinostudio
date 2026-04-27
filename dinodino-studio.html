@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dinodino Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  /* ── THEME TOKENS ── */
+  [data-theme="light"] {
+    --bg:           #F4EFE6;
+    --black:        #181818;
+    --text:         #181818;
+    --card-stack:   #E8E2D8;
+    --nav-border:   #181818;
+    --shadow:       #181818;
+    --hero-bg:      #181818;
+    --hero-text:    #F4EFE6;
+    --contact-bg:   #181818;
+    --contact-text: #F4EFE6;
+  }
+  [data-theme="dark"] {
+    --bg:           #111111;
+    --black:        #F4EFE6;
+    --text:         #F4EFE6;
+    --card-stack:   #222222;
+    --nav-border:   #444444;
+    --shadow:       #000000;
+    --hero-bg:      #1E1E1E;
+    --hero-text:    #F4EFE6;
+    --contact-bg:   #1E1E1E;
+    --contact-text: #F4EFE6;
+  }
+
+  :root {
+    --yellow: #FFD600;
+    --coral:  #FF6347;
+    --green:  #3DAA55;
+    --blue:   #3D8BFF;
+    --purple: #9B72FF;
+    --pink:   #FF5FA0;
+    --radius: 22px;
+    --gap:    14px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    transition: background 0.35s, color 0.35s;
+    padding-bottom: 70px; /* space for sticky bar */
+  }
+
+  /* ── CURSOR (desktop only) ── */
+  @media (pointer: fine) {
+    body { cursor: none; }
+    #cursor {
+      width: 14px; height: 14px;
+      background: var(--text);
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%,-50%);
+      transition: width 0.15s, height 0.15s, opacity 0.15s;
+      mix-blend-mode: difference;
+    }
+    #cursor.big { width: 42px; height: 42px; }
+  }
+  @media (pointer: coarse) { #cursor { display: none; } }
+
+  /* ── LAYOUT ── */
+  .wrapper {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 28px 20px 60px;
+  }
+
+  /* ── HEADER ── */
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .logo {
+    font-weight: 800;
+    font-size: 24px;
+    letter-spacing: -0.5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .logo .dino-emoji {
+    display: inline-block;
+    animation: bob 2.4s ease-in-out infinite;
+  }
+  .logo .dim { opacity: 0.32; font-weight: 500; }
+
+  @keyframes bob {
+    0%,100% { transform: translateY(0) rotate(-4deg); }
+    50%      { transform: translateY(-5px) rotate(4deg); }
+  }
+
+  .header-right { display: flex; gap: 8px; align-items: center; }
+
+  nav { display: flex; gap: 8px; }
+  nav a {
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    color: var(--text);
+    padding: 8px 18px;
+    border: 2px solid var(--nav-border);
+    border-radius: 999px;
+    transition: background 0.2s, color 0.2s, transform 0.2s;
+    letter-spacing: 0.1px;
+  }
+  nav a:hover {
+    background: var(--text);
+    color: var(--bg);
+    transform: translateY(-2px);
+  }
+
+  /* ── DONASI NAV BUTTON ── */
+  .btn-donasi-nav {
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    color: #181818;
+    background: var(--yellow);
+    padding: 8px 18px;
+    border: 2px solid #181818;
+    border-radius: 999px;
+    transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+    letter-spacing: 0.1px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .btn-donasi-nav:hover {
+    transform: translateY(-2px);
+    box-shadow: 3px 4px 0 #181818;
+  }
+  @media (pointer: fine) { .btn-donasi-nav { cursor: none; } }
+
+  /* THEME TOGGLE */
+  .theme-btn {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    border: 2px solid var(--nav-border);
+    background: transparent;
+    color: var(--text);
+    font-size: 17px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: transform 0.3s, border-color 0.35s;
+    flex-shrink: 0;
+  }
+  .theme-btn:hover { transform: rotate(22deg) scale(1.1); }
+
+  /* ── BENTO GRID ── */
+  .bento {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    grid-auto-rows: 80px;
+    gap: var(--gap);
+  }
+
+  /* ── BASE CARD ── */
+  .card {
+    border-radius: var(--radius);
+    padding: 26px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s cubic-bezier(.34,1.56,.64,1), box-shadow 0.25s;
+    cursor: none;
+    opacity: 0;
+    transform: translateY(22px);
+    animation: fadeUp 0.5s ease forwards;
+  }
+  @media (pointer: coarse) { .card { cursor: auto; } }
+  .card:hover {
+    transform: translateY(-5px) rotate(-0.4deg);
+    box-shadow: 5px 8px 0 var(--shadow);
+  }
+  @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+  .card:nth-child(1)  { animation-delay: 0.04s; }
+  .card:nth-child(2)  { animation-delay: 0.09s; }
+  .card:nth-child(3)  { animation-delay: 0.14s; }
+  .card:nth-child(4)  { animation-delay: 0.19s; }
+  .card:nth-child(5)  { animation-delay: 0.24s; }
+  .card:nth-child(6)  { animation-delay: 0.29s; }
+  .card:nth-child(7)  { animation-delay: 0.34s; }
+  .card:nth-child(8)  { animation-delay: 0.39s; }
+  .card:nth-child(9)  { animation-delay: 0.44s; }
+  .card:nth-child(10) { animation-delay: 0.49s; }
+
+  /* HERO */
+  .card-hero {
+    grid-column: span 8; grid-row: span 4;
+    background: var(--hero-bg);
+    color: var(--hero-text);
+    display: flex; flex-direction: column; justify-content: flex-end;
+  }
+  .dino-bg {
+    position: absolute; top: 18px; right: 18px;
+    font-size: 88px; opacity: 0.1;
+    animation: bob 3s ease-in-out infinite;
+    pointer-events: none;
+  }
+  .big-text {
+    font-weight: 800;
+    font-size: clamp(30px, 4.2vw, 54px);
+    line-height: 1.08;
+    letter-spacing: -1.5px;
+    margin-bottom: 14px;
+  }
+  .big-text em { font-style: normal; color: var(--yellow); }
+  .card-hero p { font-size: 14px; opacity: 0.6; max-width: 360px; line-height: 1.7; }
+
+  /* AVATAR */
+  .card-avatar {
+    grid-column: span 4; grid-row: span 4;
+    background: var(--yellow);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center; gap: 10px;
+  }
+  .avatar-circle {
+    width: 92px; height: 92px;
+    border-radius: 50%;
+    background: #181818;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 44px;
+    border: 4px solid #181818;
+    animation: bob 2.6s ease-in-out infinite;
+  }
+  .card-avatar h3 { font-weight: 800; font-size: 19px; color: #181818; }
+  .card-avatar p  { font-size: 13px; color: #181818; opacity: 0.6; line-height: 1.5; }
+
+  /* PROJECT */
+  .card-project {
+    grid-column: span 4; grid-row: span 4;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    text-decoration: none; color: #fff;
+  }
+  .proj-icon {
+    font-size: 40px; margin-bottom: 10px; display: block;
+    transition: transform 0.3s cubic-bezier(.34,1.56,.64,1);
+  }
+  .card-project:hover .proj-icon { transform: scale(1.25) rotate(8deg); }
+  .card-project h3 { font-weight: 800; font-size: 21px; margin-bottom: 5px; letter-spacing: -0.3px; }
+  .card-project p  { font-size: 13px; opacity: 0.8; line-height: 1.55; margin-bottom: 14px; }
+  .proj-link {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 12px; font-weight: 700;
+    padding: 7px 15px; border-radius: 999px;
+    background: rgba(255,255,255,0.18);
+    width: fit-content; letter-spacing: 0.2px;
+    transition: background 0.2s;
+  }
+  .card-project:hover .proj-link { background: rgba(255,255,255,0.3); }
+
+  .card-calcimei { background: var(--coral); }
+  .card-sunnafy  { background: var(--green); }
+  .card-pedef    { background: var(--blue);  }
+
+  /* STATS */
+  .card-stats {
+    grid-column: span 4; grid-row: span 2;
+    background: var(--purple); color: #fff;
+    display: flex; align-items: center; justify-content: space-around;
+  }
+  .stat { text-align: center; }
+  .stat .num  { font-weight: 800; font-size: 28px; letter-spacing: -1px; }
+  .stat .label { font-size: 11px; opacity: 0.72; margin-top: 2px; font-weight: 600; }
+
+  /* TAGLINE */
+  .card-tagline {
+    grid-column: span 4; grid-row: span 2;
+    background: var(--pink); color: #fff;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+  }
+  .card-tagline p { font-weight: 700; font-size: 15px; line-height: 1.5; }
+
+  /* STACK */
+  .card-stack {
+    grid-column: span 4; grid-row: span 2;
+    background: var(--card-stack);
+    display: flex; flex-direction: column; justify-content: space-between;
+    transition: background 0.35s;
+  }
+  .card-stack h4 {
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 1.5px; text-transform: uppercase; opacity: 0.38;
+  }
+  .stack-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pill {
+    font-size: 12px; font-weight: 600;
+    padding: 5px 12px; border-radius: 999px;
+    background: var(--text); color: var(--bg);
+    transition: background 0.35s, color 0.35s;
+  }
+
+  /* VISION */
+  .card-vision {
+    grid-column: span 12; grid-row: span 2;
+    background: var(--yellow);
+    display: flex; align-items: center;
+    justify-content: space-between; gap: 24px; flex-wrap: wrap;
+  }
+  .vis-label {
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase;
+    opacity: 0.4; margin-bottom: 8px; color: #181818;
+  }
+  .card-vision h3 {
+    font-weight: 800; font-size: clamp(15px, 1.8vw, 21px);
+    line-height: 1.35; color: #181818; letter-spacing: -0.3px;
+  }
+  .card-vision h3 em {
+    font-style: normal;
+    text-decoration: underline wavy var(--coral);
+    text-underline-offset: 4px;
+  }
+  .vis-sub {
+    font-size: 13px; opacity: 0.6;
+    max-width: 270px; line-height: 1.65;
+    color: #181818; flex-shrink: 0;
+  }
+
+  /* CONTACT */
+  .card-contact {
+    grid-column: span 8; grid-row: span 2;
+    background: var(--contact-bg); color: var(--contact-text);
+    display: flex; align-items: center;
+    justify-content: space-between; gap: 20px; flex-wrap: wrap;
+  }
+  .card-contact h3 { font-weight: 800; font-size: 23px; letter-spacing: -0.4px; }
+  .card-contact p  { opacity: 0.5; font-size: 13px; margin-top: 4px; }
+  .btn-contact {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 12px 24px;
+    background: var(--yellow); color: #181818;
+    font-weight: 700; font-size: 14px;
+    border-radius: 999px; text-decoration: none;
+    white-space: nowrap;
+    transition: transform 0.25s cubic-bezier(.34,1.56,.64,1);
+    font-family: inherit;
+  }
+  .btn-contact:hover { transform: scale(1.07); }
+
+  /* FOOTER */
+  footer {
+    text-align: center; margin-top: 40px;
+    font-size: 12px; opacity: 0.35;
+    line-height: 1.9; color: var(--text);
+    transition: color 0.35s;
+  }
+
+  /* ══════════════════════════════════════
+     DONASI QRIS — STICKY BAR (BOTTOM)
+  ══════════════════════════════════════ */
+  #sticky-donasi {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    z-index: 888;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 12px 20px;
+    background: #181818;
+    border-top: 2px solid #FFD600;
+    transform: translateY(100%);
+    transition: transform 0.45s cubic-bezier(.34,1.4,.64,1);
+  }
+  [data-theme="dark"] #sticky-donasi {
+    background: #1a1a1a;
+    border-top-color: #FFD600;
+  }
+  #sticky-donasi.visible { transform: translateY(0); }
+  #sticky-donasi p {
+    font-size: 13px;
+    color: #F4EFE6;
+    font-weight: 600;
+    opacity: 0.85;
+    white-space: nowrap;
+  }
+  #sticky-donasi p span { color: var(--yellow); }
+  .btn-sticky-qris {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--yellow);
+    color: #181818;
+    font-weight: 800;
+    font-size: 13px;
+    padding: 9px 20px;
+    border-radius: 999px;
+    border: none;
+    cursor: pointer;
+    white-space: nowrap;
+    font-family: inherit;
+    transition: transform 0.2s cubic-bezier(.34,1.56,.64,1), box-shadow 0.2s;
+    text-decoration: none;
+  }
+  .btn-sticky-qris:hover {
+    transform: scale(1.06);
+    box-shadow: 0 4px 14px rgba(255,214,0,0.4);
+  }
+  .sticky-close {
+    background: transparent;
+    border: none;
+    color: #F4EFE6;
+    opacity: 0.4;
+    font-size: 18px;
+    cursor: pointer;
+    padding: 4px 6px;
+    line-height: 1;
+    font-family: inherit;
+    transition: opacity 0.2s;
+    margin-left: 4px;
+  }
+  .sticky-close:hover { opacity: 0.9; }
+  @media (pointer: fine) {
+    .btn-sticky-qris { cursor: none; }
+    .sticky-close { cursor: none; }
+  }
+
+  /* ══════════════════════════════════════
+     DONASI QRIS — POPUP MODAL
+  ══════════════════════════════════════ */
+  #popup-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.55);
+    backdrop-filter: blur(4px);
+    z-index: 999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+  #popup-overlay.visible {
+    opacity: 1;
+    pointer-events: all;
+  }
+  #popup-box {
+    background: var(--bg);
+    border: 3px solid var(--text);
+    border-radius: 28px;
+    padding: 36px 32px 30px;
+    max-width: 400px;
+    width: 100%;
+    position: relative;
+    text-align: center;
+    box-shadow: 8px 10px 0 var(--shadow);
+    transform: scale(0.88) translateY(20px);
+    transition: transform 0.4s cubic-bezier(.34,1.56,.64,1);
+  }
+  #popup-overlay.visible #popup-box {
+    transform: scale(1) translateY(0);
+  }
+  .popup-close {
+    position: absolute;
+    top: 14px; right: 16px;
+    background: transparent;
+    border: none;
+    font-size: 22px;
+    cursor: pointer;
+    color: var(--text);
+    opacity: 0.4;
+    transition: opacity 0.2s, transform 0.2s;
+    font-family: inherit;
+    line-height: 1;
+  }
+  .popup-close:hover { opacity: 1; transform: rotate(10deg); }
+  @media (pointer: fine) { .popup-close { cursor: none; } }
+
+  .popup-dino {
+    font-size: 52px;
+    display: block;
+    margin-bottom: 12px;
+    animation: bob 2.2s ease-in-out infinite;
+  }
+  #popup-box h2 {
+    font-weight: 800;
+    font-size: 22px;
+    letter-spacing: -0.5px;
+    margin-bottom: 8px;
+    color: var(--text);
+  }
+  #popup-box .popup-sub {
+    font-size: 13px;
+    opacity: 0.55;
+    line-height: 1.65;
+    margin-bottom: 22px;
+    color: var(--text);
+  }
+
+  /* QR placeholder area */
+  .qris-placeholder {
+    width: 200px; height: 200px;
+    margin: 0 auto 20px;
+    border-radius: 16px;
+    border: 3px dashed var(--nav-border);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 8px;
+    opacity: 0.5;
+    font-size: 13px;
+    color: var(--text);
+    font-weight: 600;
+    background: var(--card-stack);
+    transition: background 0.35s, border-color 0.35s;
+  }
+  .qris-placeholder .qr-icon { font-size: 42px; }
+
+  /* swap this class once you have the real QRIS image */
+  .qris-real {
+    width: 200px; height: 200px;
+    margin: 0 auto 20px;
+    border-radius: 16px;
+    border: 3px solid var(--text);
+    overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .qris-real img { width: 100%; height: 100%; object-fit: contain; }
+
+  .popup-note {
+    font-size: 11px;
+    opacity: 0.38;
+    margin-top: 14px;
+    color: var(--text);
+    line-height: 1.6;
+  }
+  .btn-popup-close {
+    display: inline-flex; align-items: center; gap: 6px;
+    margin-top: 8px;
+    background: transparent;
+    border: 2px solid var(--nav-border);
+    color: var(--text);
+    font-weight: 700;
+    font-size: 13px;
+    padding: 9px 22px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.2s, color 0.2s;
+  }
+  .btn-popup-close:hover {
+    background: var(--text);
+    color: var(--bg);
+  }
+  @media (pointer: fine) { .btn-popup-close { cursor: none; } }
+
+  /* countdown ring */
+  .popup-countdown {
+    position: absolute;
+    top: 14px; left: 16px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text);
+    opacity: 0.28;
+    letter-spacing: 0.5px;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 720px) {
+    body { padding-bottom: 80px; }
+    .bento { grid-template-columns: repeat(4, 1fr); grid-auto-rows: 70px; }
+    .card-hero    { grid-column: span 4; grid-row: span 5; }
+    .card-avatar  { grid-column: span 4; grid-row: span 3; }
+    .card-project { grid-column: span 4; grid-row: span 4; }
+    .card-stats   { grid-column: span 4; grid-row: span 2; }
+    .card-tagline { grid-column: span 4; grid-row: span 2; }
+    .card-stack   { grid-column: span 4; grid-row: span 2; }
+    .card-vision  { grid-column: span 4; grid-row: span 3; }
+    .card-contact { grid-column: span 4; grid-row: span 3; }
+    .big-text { font-size: 28px; letter-spacing: -1px; }
+    .dino-bg  { font-size: 66px; }
+    #sticky-donasi p { display: none; }
+    .btn-donasi-nav { padding: 8px 13px; font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+
+<!-- ══ POPUP QRIS ══ -->
+<div id="popup-overlay" role="dialog" aria-modal="true" aria-label="Donasi QRIS">
+  <div id="popup-box">
+    <button class="popup-close" id="popupClose" title="Tutup">✕</button>
+    <span class="popup-countdown" id="popupCountdown"></span>
+
+    <span class="popup-dino">🦕</span>
+    <h2>Traktir Dino Makan! 🍜</h2>
+    <p class="popup-sub">
+      Semua app kami gratis. Kalau merasa terbantu,<br>
+      traktir kami secangkir kopi biar tetap semangat bikin app baru. ☕
+    </p>
+
+    <!-- 
+      GANTI BAGIAN INI dengan gambar QRIS asli kamu.
+      Contoh: <div class="qris-real"><img src="qris-dinodino.png" alt="QRIS Donasi Dinodino Studio"></div>
+    -->
+    <div class="qris-placeholder">
+      <span class="qr-icon">⬛</span>
+      <span>Taruh QRIS kamu di sini</span>
+    </div>
+
+    <p class="popup-note">
+      Scan pakai aplikasi m-banking atau dompet digital apapun.<br>
+      Nominal bebas, tulus diterima. 🙏
+    </p>
+    <button class="btn-popup-close" id="popupCloseBtn">Nanti dulu, makasih!</button>
+  </div>
+</div>
+
+<!-- ══ STICKY BAR DONASI ══ -->
+<div id="sticky-donasi">
+  <p>Suka app kami? <span>Traktir dino makan yuk!</span> 🦕</p>
+  <button class="btn-sticky-qris" id="stickyQrisBtn">☕ Donasi QRIS</button>
+  <button class="sticky-close" id="stickyClose" title="Tutup">✕</button>
+</div>
+
+<div class="wrapper">
+  <header>
+    <div class="logo">
+      <span class="dino-emoji">🦕</span>
+      dinodino<span class="dim">studio</span>
+    </div>
+    <div class="header-right">
+      <nav>
+        <a href="#projects">Proyek</a>
+        <a href="#contact">Kontak</a>
+      </nav>
+      <!-- DONASI BUTTON di nav -->
+      <button class="btn-donasi-nav" id="navDonasiBtn">☕ Donasi</button>
+      <button class="theme-btn" id="themeBtn" title="Ganti tema">🌙</button>
+    </div>
+  </header>
+
+  <div class="bento" id="projects">
+
+    <!-- HERO -->
+    <div class="card card-hero">
+      <div class="dino-bg">🦖</div>
+      <div class="big-text">
+        Aplikasi simpel,<br>
+        <em>hidup lebih gampil.</em>
+      </div>
+      <p>Kami bikin tools yang benar-benar dipakai — ringan, fungsional, dan menyenangkan. Dari kalkulator sampai produktivitas harian.</p>
+    </div>
+
+    <!-- AVATAR -->
+    <div class="card card-avatar">
+      <div class="avatar-circle">🦕</div>
+      <h3>Dinodino Studio</h3>
+      <p>UMKM Digital<br>Indie App Maker 🇮🇩</p>
+    </div>
+
+    <!-- PROJECT: Calcimei -->
+    <a href="https://calcimei.vercel.app" target="_blank" class="card card-project card-calcimei">
+      <span class="proj-icon">🧮</span>
+      <h3>Calcimei</h3>
+      <p>Kalkulator serbaguna yang simpel dan cepat untuk kebutuhan sehari-hari.</p>
+      <span class="proj-link">Buka App →</span>
+    </a>
+
+    <!-- PROJECT: Sunnafy -->
+    <a href="https://sunnafy.vercel.app" target="_blank" class="card card-project card-sunnafy">
+      <span class="proj-icon">🌙</span>
+      <h3>Sunnafy</h3>
+      <p>Aplikasi panduan ibadah harian, ringan dan mudah digunakan kapan saja.</p>
+      <span class="proj-link">Buka App →</span>
+    </a>
+
+    <!-- PROJECT: Pedef -->
+    <a href="https://pedef.vercel.app" target="_blank" class="card card-project card-pedef">
+      <span class="proj-icon">📄</span>
+      <h3>Pedef</h3>
+      <p>Tools PDF simpel — buka, kelola, dan proses dokumen dengan mudah.</p>
+      <span class="proj-link">Buka App →</span>
+    </a>
+
+    <!-- STATS -->
+    <div class="card card-stats">
+      <div class="stat">
+        <div class="num">3</div>
+        <div class="label">Aplikasi Kini</div>
+      </div>
+      <div class="stat">
+        <div class="num">∞</div>
+        <div class="label">Aplikasi Nanti</div>
+      </div>
+      <div class="stat">
+        <div class="num">🇮🇩</div>
+        <div class="label">Made in ID</div>
+      </div>
+    </div>
+
+    <!-- TAGLINE -->
+    <div class="card card-tagline">
+      <p>"Migunani —<br>bermanfaat untuk<br>kehidupan sehari-hari."</p>
+    </div>
+
+    <!-- STACK -->
+    <div class="card card-stack">
+      <h4>Tech Stack</h4>
+      <div class="stack-pills">
+        <span class="pill">Next.js</span>
+        <span class="pill">React</span>
+        <span class="pill">Vercel</span>
+        <span class="pill">Tailwind</span>
+        <span class="pill">TypeScript</span>
+      </div>
+    </div>
+
+    <!-- FUTURE VISION -->
+    <div class="card card-vision">
+      <div>
+        <p class="vis-label">Visi ke Depan</p>
+        <h3>Ratusan bahkan ribuan aplikasi sedang menunggu —<br>satu per satu, <em>menemani hari-hari kalian.</em> 🦕🦕🦕</h3>
+      </div>
+      <p class="vis-sub">Dinodino Studio baru mulai. Setiap app yang lahir punya satu misi: bikin hidup lebih <strong>gampil</strong>, lebih <strong>migunani</strong>.</p>
+    </div>
+
+    <!-- CONTACT -->
+    <div class="card card-contact" id="contact">
+      <div>
+        <h3>Ada ide bareng? 🦕</h3>
+        <p>Yuk ngobrol soal project, kolaborasi, atau sekadar say hi!</p>
+      </div>
+      <a href="mailto:halo@dinodino.studio" class="btn-contact">
+        Hubungi Kami ✉️
+      </a>
+    </div>
+
+  </div>
+
+  <footer>
+    <p>© Dinodino Studio · est. 2026 · Dibuat dengan ❤️ &amp; 🦕 di Indonesia</p>
+    <p>by Samuel Lana</p>
+  </footer>
+</div>
+
+<script>
+  // ── Custom cursor ──
+  const cursor = document.getElementById('cursor');
+  if (cursor && window.matchMedia('(pointer: fine)').matches) {
+    document.addEventListener('mousemove', e => {
+      cursor.style.left = e.clientX + 'px';
+      cursor.style.top  = e.clientY + 'px';
+    });
+    document.querySelectorAll('.card, a, button').forEach(el => {
+      el.addEventListener('mouseenter', () => cursor.classList.add('big'));
+      el.addEventListener('mouseleave', () => cursor.classList.remove('big'));
+    });
+  }
+
+  // ── Theme toggle ──
+  const html = document.documentElement;
+  const btn  = document.getElementById('themeBtn');
+  const saved = localStorage.getItem('dino-theme') || 'light';
+  html.setAttribute('data-theme', saved);
+  btn.textContent = saved === 'dark' ? '☀️' : '🌙';
+
+  btn.addEventListener('click', () => {
+    const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    btn.textContent = next === 'dark' ? '☀️' : '🌙';
+    localStorage.setItem('dino-theme', next);
+  });
+
+  // ── DONASI POPUP ──
+  const overlay      = document.getElementById('popup-overlay');
+  const popupClose   = document.getElementById('popupClose');
+  const popupCloseBtn= document.getElementById('popupCloseBtn');
+  const countdown    = document.getElementById('popupCountdown');
+  const navDonasiBtn = document.getElementById('navDonasiBtn');
+  const stickyQrisBtn= document.getElementById('stickyQrisBtn');
+
+  function openPopup() {
+    overlay.classList.add('visible');
+    document.body.style.overflow = 'hidden';
+  }
+  function closePopup() {
+    overlay.classList.remove('visible');
+    document.body.style.overflow = '';
+    localStorage.setItem('dino-popup-closed', Date.now());
+  }
+
+  popupClose.addEventListener('click', closePopup);
+  popupCloseBtn.addEventListener('click', closePopup);
+  navDonasiBtn.addEventListener('click', openPopup);
+  stickyQrisBtn.addEventListener('click', openPopup);
+  overlay.addEventListener('click', e => { if (e.target === overlay) closePopup(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closePopup(); });
+
+  // Auto popup setelah 8 detik (sekali per sesi, max 1x per hari)
+  const lastClosed = parseInt(localStorage.getItem('dino-popup-closed') || '0');
+  const oneDay = 24 * 60 * 60 * 1000;
+  const popupDelay = 8000; // 8 detik
+
+  if (Date.now() - lastClosed > oneDay) {
+    let remaining = Math.ceil(popupDelay / 1000);
+    countdown.textContent = `${remaining}s`;
+    const tick = setInterval(() => {
+      remaining--;
+      countdown.textContent = remaining > 0 ? `${remaining}s` : '';
+      if (remaining <= 0) clearInterval(tick);
+    }, 1000);
+
+    setTimeout(() => {
+      openPopup();
+    }, popupDelay);
+  }
+
+  // ── STICKY BAR ──
+  const stickyBar  = document.getElementById('sticky-donasi');
+  const stickyClose= document.getElementById('stickyClose');
+
+  // Muncul setelah 3 detik
+  setTimeout(() => {
+    if (!stickyBar.classList.contains('hidden-forever')) {
+      stickyBar.classList.add('visible');
+    }
+  }, 3000);
+
+  stickyClose.addEventListener('click', () => {
+    stickyBar.classList.remove('visible');
+    stickyBar.classList.add('hidden-forever');
+    localStorage.setItem('dino-sticky-closed', '1');
+  });
+
+  // Kalau sudah pernah ditutup hari ini, jangan tampilkan
+  if (localStorage.getItem('dino-sticky-closed') === '1') {
+    stickyBar.classList.add('hidden-forever');
+  }
+</script>
+</body>
+</html>
