@@ -274,9 +274,13 @@
   }
   .card-project:hover .proj-link { background: rgba(255,255,255,0.3); }
 
-  .card-calcimei { background: var(--coral); }
-  .card-sunnafy  { background: var(--green); }
-  .card-pedef    { background: var(--blue);  }
+  .card-calcimei  { background: var(--coral); }
+  .card-sunnafy   { background: var(--green); }
+  .card-pedef     { background: var(--blue);  }
+  .card-palleto   { background: #7C3AED; }
+  .card-cilikno   { background: #0EA5E9; }
+  .card-barqir    { background: #16A34A; }
+  .card-enggres   { background: #EA580C; }
 
   /* STATS */
   .card-stats {
@@ -666,7 +670,7 @@
         Aplikasi simpel,<br>
         <em>hidup lebih gampil.</em>
       </div>
-      <p>Kami bikin tools yang benar-benar dipakai — ringan, fungsional, dan menyenangkan. Dari kalkulator sampai produktivitas harian.</p>
+      <p>Kami bikin tools yang benar-benar dipakai — ringan, fungsional, dan menyenangkan. Dari kalkulator sampai produktivitas harian. Sudah ada 7 aplikasi dan terus bertambah!</p>
     </div>
 
     <!-- AVATAR -->
@@ -700,10 +704,42 @@
       <span class="proj-link">Buka App →</span>
     </a>
 
+    <!-- PROJECT: Palleto -->
+    <a href="https://palleto.vercel.app" target="_blank" class="card card-project card-palleto">
+      <span class="proj-icon">🎨</span>
+      <h3>Palleto</h3>
+      <p>Cari dan eksplorasi palet warna yang indah untuk desain kamu.</p>
+      <span class="proj-link">Buka App →</span>
+    </a>
+
+    <!-- PROJECT: Cilikno -->
+    <a href="https://cilikno.vercel.app" target="_blank" class="card card-project card-cilikno">
+      <span class="proj-icon">🖼️</span>
+      <h3>Cilikno</h3>
+      <p>Resize gambar dengan cepat dan mudah, langsung di browser.</p>
+      <span class="proj-link">Buka App →</span>
+    </a>
+
+    <!-- PROJECT: Barqir -->
+    <a href="https://barqir.vercel.app" target="_blank" class="card card-project card-barqir">
+      <span class="proj-icon">📱</span>
+      <h3>Barqir</h3>
+      <p>Buat dan baca QR code serta barcode dengan cepat dan praktis.</p>
+      <span class="proj-link">Buka App →</span>
+    </a>
+
+    <!-- PROJECT: Enggres -->
+    <a href="https://enggres.vercel.app" target="_blank" class="card card-project card-enggres">
+      <span class="proj-icon">📝</span>
+      <h3>Enggres</h3>
+      <p>Latihan TOEFL & TOEIC interaktif untuk tingkatkan kemampuan bahasa Inggris.</p>
+      <span class="proj-link">Buka App →</span>
+    </a>
+
     <!-- STATS -->
     <div class="card card-stats">
       <div class="stat">
-        <div class="num">3</div>
+        <div class="num">7</div>
         <div class="label">Aplikasi Kini</div>
       </div>
       <div class="stat">
@@ -814,24 +850,8 @@
   overlay.addEventListener('click', e => { if (e.target === overlay) closePopup(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closePopup(); });
 
-  // Auto popup setelah 8 detik (sekali per sesi, max 1x per hari)
-  const lastClosed = parseInt(localStorage.getItem('dino-popup-closed') || '0');
-  const oneDay = 24 * 60 * 60 * 1000;
-  const popupDelay = 8000; // 8 detik
-
-  if (Date.now() - lastClosed > oneDay) {
-    let remaining = Math.ceil(popupDelay / 1000);
-    countdown.textContent = `${remaining}s`;
-    const tick = setInterval(() => {
-      remaining--;
-      countdown.textContent = remaining > 0 ? `${remaining}s` : '';
-      if (remaining <= 0) clearInterval(tick);
-    }, 1000);
-
-    setTimeout(() => {
-      openPopup();
-    }, popupDelay);
-  }
+  // Auto popup dinonaktifkan
+  // (popup tetap bisa dibuka manual via tombol Donasi)
 
   // ── STICKY BAR ──
   const stickyBar  = document.getElementById('sticky-donasi');
