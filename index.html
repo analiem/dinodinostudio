@@ -253,21 +253,21 @@
 
   /* PROJECT */
   .card-project {
-    grid-column: span 4; grid-row: span 4;
+    grid-column: span 3; grid-row: span 3;
     display: flex; flex-direction: column; justify-content: flex-end;
     text-decoration: none; color: #fff;
   }
   .proj-icon {
-    font-size: 40px; margin-bottom: 10px; display: block;
+    font-size: 28px; margin-bottom: 6px; display: block;
     transition: transform 0.3s cubic-bezier(.34,1.56,.64,1);
   }
   .card-project:hover .proj-icon { transform: scale(1.25) rotate(8deg); }
-  .card-project h3 { font-weight: 800; font-size: 21px; margin-bottom: 5px; letter-spacing: -0.3px; }
-  .card-project p  { font-size: 13px; opacity: 0.8; line-height: 1.55; margin-bottom: 14px; }
+  .card-project h3 { font-weight: 800; font-size: 16px; margin-bottom: 3px; letter-spacing: -0.3px; }
+  .card-project p  { font-size: 11px; opacity: 0.8; line-height: 1.45; margin-bottom: 10px; }
   .proj-link {
     display: inline-flex; align-items: center; gap: 5px;
-    font-size: 12px; font-weight: 700;
-    padding: 7px 15px; border-radius: 999px;
+    font-size: 11px; font-weight: 700;
+    padding: 5px 12px; border-radius: 999px;
     background: rgba(255,255,255,0.18);
     width: fit-content; letter-spacing: 0.2px;
     transition: background 0.2s;
@@ -587,10 +587,10 @@
   /* RESPONSIVE */
   @media (max-width: 720px) {
     body { padding-bottom: 80px; }
-    .bento { grid-template-columns: repeat(4, 1fr); grid-auto-rows: 70px; }
+    .bento { grid-template-columns: repeat(4, 1fr); grid-auto-rows: 60px; }
     .card-hero    { grid-column: span 4; grid-row: span 5; }
     .card-avatar  { grid-column: span 4; grid-row: span 3; }
-    .card-project { grid-column: span 4; grid-row: span 4; }
+    .card-project { grid-column: span 2; grid-row: span 3; }
     .card-stats   { grid-column: span 4; grid-row: span 2; }
     .card-tagline { grid-column: span 4; grid-row: span 2; }
     .card-stack   { grid-column: span 4; grid-row: span 2; }
